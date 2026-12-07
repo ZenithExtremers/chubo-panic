@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>厨房パニック</title>
+<meta name="description" content="一人で食堂を回す、同時進行の料理ゲーム。焼く・切る・盛る・出すを指一本で。">
+<meta name="theme-color" content="#3B2117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="厨房パニック">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="厨房パニック">
+<meta property="og:description" content="一人で食堂を回す、同時進行の料理ゲーム">
+<meta property="og:image" content="https://zenithextremers.github.io/chubo-panic/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"><canvas id="cv" aria-label="厨房。材料を調理台へドラッグして料理を作る"></canvas></div>
+
+<main class="scr" id="title">
+  <div class="noren" aria-hidden="true"><span>営</span><span>業</span><span>中</span></div>
+  <img src="icons/pan.svg" alt="" class="hero">
+  <h1>厨房<br>パニック</h1>
+  <dl class="rec" id="rec"></dl>
+  <button class="main" id="go"></button>
+  <div class="row"><button id="ts">店の強化</button><button id="th">遊び方</button><button id="snd"></button></div>
+  <p class="ver" id="ver"></p>
+</main>
+
+<main class="scr paper" id="result" hidden>
+  <h2 id="rt"></h2><p id="rs"></p>
+  <dl class="list" id="rl"></dl>
+  <p class="news" id="rn"></p>
+  <button class="main" id="rg"></button>
+  <div class="row"><button id="rb"></button><button id="rh">タイトルへ</button></div>
+</main>
+
+<main class="scr paper" id="shop" hidden>
+  <header><h2>店の強化</h2><strong id="sm"></strong></header>
+  <p>閉店しても、強化はずっと残ります。</p>
+  <div id="sl"></div>
+  <button class="main" id="sg"></button>
+  <div class="row"><button id="sb">もどる</button></div>
+</main>
+
+<main class="scr paper" id="how" hidden>
+  <h2>遊び方</h2>
+  <ol>
+    <li>下の材料を、調理台へドラッグする</li>
+    <li>できたら次の調理台か、皿へ移す</li>
+    <li>そろった皿を、注文したお客さんへ渡す</li>
+  </ol>
+  <p>コンロと揚げ鍋は放っておくと焦げます。焦げたらゴミ箱へ。レンジは冷めたらタップで温め直せます。</p>
+  <p>調理台を2台以上同時に動かしながら渡すと、点数が増えます。</p>
+  <p><b>1日に3人怒って帰ると閉店</b>し、1日目からやり直しです。</p>
+  <h3>メニュー</h3><ul class="defs" id="menu"></ul>
+  <h3>お客さん</h3><ul class="defs" id="cust"></ul>
+  <button class="main" id="hb">もどる</button>
+</main>
+
+<div id="pause" role="dialog" aria-modal="true" aria-label="一時停止" hidden><div>
+  <h2>一時停止</h2>
+  <button class="main" id="pr">つづける</button>
+  <button id="psnd"></button>
+  <button id="pq">やめる（この日は最初から）</button>
+</div></div>
+
+<script src="js/config.js"></script><script src="js/engine.js"></script><script src="js/draw.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+</body>
+</html>
