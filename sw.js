@@ -1,5 +1,5 @@
 // 毎回サーバーの新しい版を確かめ、つながらないときだけ保存分を使う
-const VERSION = '1.0.0', PREFIX = 'chubo-panic-', CACHE = PREFIX + VERSION;
+const VERSION = '1.0.1', PREFIX = 'chubo-panic-', CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', 'style.css', 'js/config.js', 'js/engine.js', 'js/draw.js', 'js/audio.js', 'js/main.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/pan.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // 同じドメインに他のアプリもあるので、自分の保存分だけ消す

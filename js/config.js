@@ -1,6 +1,6 @@
 // 調整する数値は全部ここ。時間は秒、お金は円。
 globalThis.CFG = {
-  version: '1.0.0',
+  version: '1.0.1',
   day: { length: 150, lastOrder: 135, rush: [[40, 65], [105, 130]], rushWeight: 2.6 },
   customers: { first: 8, perDay: 1.2, max: 26, patience: 45, patienceDown: 0.02, patienceMin: 0.6, queueRate: 0.4, seats: 4 },
   angryLimit: 3,

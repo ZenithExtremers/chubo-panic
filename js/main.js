@@ -257,7 +257,9 @@
   function sound() { save.sound = !save.sound; store(); Sound.init(); Sound.set(save.sound); $('snd').textContent = $('psnd').textContent = '音：' + (save.sound ? 'あり' : 'なし'); }
   $('go').onclick = $('rg').onclick = $('sg').onclick = open; $('ts').onclick = () => shop(title); $('rb').onclick = () => shop(() => show('result')); $('sb').onclick = () => back(); $('rh').onclick = title;
   $('th').onclick = () => show('how'); $('hb').onclick = title; $('snd').onclick = $('psnd').onclick = sound; $('pr').onclick = resume; $('pq').onclick = () => { $('pause').hidden = true; title(); };
-  document.addEventListener('pointerdown', () => Sound.init(), { passive: true });
+  // 開いたらすぐ音を用意し、スマホでも最初のタッチで鳴るように（スマホは「指を離したとき」しか音を許さないので pointerup・touchend・click も見る）
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (!document.hidden) Sound.init(); }, { capture: true, passive: true }));
+  if (!document.hidden) Sound.init();
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Sound.sleep(); } else if (mode !== 'pause') Sound.init(); });
   addEventListener('resize', () => { resize(); if (G) render(); }); addEventListener('contextmenu', e => e.preventDefault());
 
