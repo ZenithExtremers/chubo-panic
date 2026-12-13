@@ -8,7 +8,10 @@
   const KEY = 'chubo-panic:v1';
   const save = { money: 0, up: {}, day: 1, bestDay: 0, bestScore: 0, sound: true, learned: 0 };
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 読めないときは最初から */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 保存できない端末でも遊べる */ } };
+  // ゼニス共和国（国家運営ゲーム）の「国営食堂」として呼ばれたとき：強化なしの5日目を1回だけ。ふだんのセーブには触らない
+  const REP = parent !== window && /[?&]republic=1/.test(location.search), tell = o => parent.postMessage(Object.assign({ game: 'chubo-panic' }, o), '*');
+  let repSent = false; if (REP) { save.day = 5; save.up = {}; }
+  const store = () => { if (REP) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 保存できない端末でも遊べる */ } };
 
   // ---- 画面の大きさと配置 ----
   let H = 700, S = 1, L = {};
@@ -228,11 +231,19 @@
     Sound.fast(false); Sound.bgm(true);
   }
   function title() {
+    if (REP) { mode = 'title'; G = null; Sound.bgm(false); document.querySelector('#title h1').innerHTML = '国営<br>食堂'; $('go').textContent = '昼の営業を始める'; $('rec').innerHTML = '<div><dt>任務</dt><dd style="font-size:15px">強化なしの店で1日。点数が国の評価になる</dd></div>'; $('ts').hidden = true; $('snd').textContent = '音：' + (save.sound ? 'あり' : 'なし'); show('title'); tell({ type: 'zenith-ready' }); return; }
     mode = 'title'; G = null; Sound.bgm(false); applyUpdate();
     $('go').textContent = save.day + '日目を開店する'; $('rec').innerHTML = `<div><dt>最高記録</dt><dd>${save.bestDay}<small>日</small></dd></div><div><dt>1日の最高点</dt><dd>${yen(save.bestScore)}<small>点</small></dd></div>`;
     $('snd').textContent = '音：' + (save.sound ? 'あり' : 'なし'); show('title');
   }
   function finish() {
+    if (REP) {
+      const ok = G.over === 'clear'; mode = 'result';
+      if (!repSent) { repSent = true; tell({ type: 'zenith-result', score: G.score, text: `${G.score.toLocaleString('ja-JP')}点・${G.served}人が満足${ok ? '' : '（閉店）'}` }); }
+      $('rt').textContent = ok ? '本日の営業、終了' : '閉店しました'; $('result').classList.toggle('bad', !ok); $('rs').textContent = '国営食堂の評判が国じゅうに届きます';
+      $('rl').innerHTML = [['点数', G.score.toLocaleString('ja-JP') + '点'], ['売上', '¥' + G.money.toLocaleString('ja-JP')], ['満足したお客', G.served + '人'], ['怒って帰ったお客', G.angry + '人'], ['焦がした数', G.burnt + '回']].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+      $('rn').hidden = true; $('rb').hidden = $('rh').hidden = true; $('rg').textContent = '国へ報告する'; $('rg').onclick = () => tell({ type: 'zenith-close' }); show('result'); return;
+    }
     const ok = G.over === 'clear', d = G.day, nb = ok && d > save.bestDay, ns = G.score > save.bestScore;
     save.money += G.money; if (ok) save.bestDay = Math.max(save.bestDay, d); save.bestScore = Math.max(save.bestScore, G.score); save.day = ok ? d + 1 : 1; store();
     mode = 'result'; $('rt').textContent = ok ? d + '日目、完売御礼' : '閉店しました'; $('result').classList.toggle('bad', !ok);
@@ -256,7 +267,7 @@
   function resume() { Sound.init(); $('pause').hidden = true; mode = 'play'; last = performance.now(); Sound.hold(false); }
   function sound() { save.sound = !save.sound; store(); Sound.init(); Sound.set(save.sound); $('snd').textContent = $('psnd').textContent = '音：' + (save.sound ? 'あり' : 'なし'); }
   $('go').onclick = $('rg').onclick = $('sg').onclick = open; $('ts').onclick = () => shop(title); $('rb').onclick = () => shop(() => show('result')); $('sb').onclick = () => back(); $('rh').onclick = title;
-  $('th').onclick = () => show('how'); $('hb').onclick = title; $('snd').onclick = $('psnd').onclick = sound; $('pr').onclick = resume; $('pq').onclick = () => { $('pause').hidden = true; title(); };
+  $('th').onclick = () => show('how'); $('hb').onclick = title; $('snd').onclick = $('psnd').onclick = sound; $('pr').onclick = resume; $('pq').onclick = () => { $('pause').hidden = true; if (REP) { G.over = 'closed'; finish(); return; } title(); };
   // 開いたらすぐ音を用意し、スマホでも最初のタッチで鳴るように（スマホは「指を離したとき」しか音を許さないので pointerup・touchend・click も見る）
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (!document.hidden) Sound.init(); }, { capture: true, passive: true }));
   if (!document.hidden) Sound.init();
@@ -265,7 +276,7 @@
 
   // ---- 更新が確実に届く仕組み ----
   let pending = false; function applyUpdate() { if (pending) location.reload(); }
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  if ('serviceWorker' in navigator && !REP && location.protocol !== 'file:') {
     let had = !!navigator.serviceWorker.controller;
     // 営業中に読み込み直すと途中の日が消えるので、営業が終わってから入れ替える
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } pending = true; if (mode !== 'play' && mode !== 'pause') applyUpdate(); });
